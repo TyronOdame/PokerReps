@@ -4,3 +4,6 @@
 # secrets
 .env*
 !.env.example
+
+# notes and plans stay on this computer
+*.md
