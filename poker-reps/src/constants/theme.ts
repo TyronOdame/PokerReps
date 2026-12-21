@@ -1,55 +1,40 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
- */
-
-import '@/global.css';
-
 import { Platform } from 'react-native';
 
+/**
+ * PokerReps is dark only, so the chart colors are tuned once. See docs/DESIGN.md.
+ * Red, green and blue always mean a poker action. Gold is for "you" and for main buttons.
+ */
 export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-  },
+  background: '#0B1210',
+  surface: '#141E1A',
+  surfaceRaised: '#1F2C27',
+  border: '#33443D',
+  felt: '#123D2E',
+  feltEdge: '#1E5A45',
+
+  text: '#F2F5F3',
+  textSecondary: '#A3B3AB',
+
+  accent: '#EDB74D',
+  onAccent: '#1A1304',
+
+  fold: '#2B4054',
+  call: '#27794A',
+  raise: '#C23F38',
+  allIn: '#7D1D2C',
+
+  good: '#6FD39A',
+  warn: '#EDB74D',
+  bad: '#FF8A80',
+
+  card: '#FAFAF7',
+  spade: '#15191C',
+  heart: '#C62828',
+  diamond: '#1D5FBF',
+  club: '#1B7A3D',
 } as const;
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
-
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
+export type ThemeColor = keyof typeof Colors;
 
 export const Spacing = {
   half: 2,
@@ -61,5 +46,8 @@ export const Spacing = {
   six: 64,
 } as const;
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
+export const Radius = { cell: 3, control: 10, panel: 14 } as const;
+
+/** The iOS tab bar floats over content. Android already keeps content above its tab bar. */
+export const BottomTabInset = Platform.select({ ios: 50 }) ?? 0;
+export const MaxContentWidth = 560;

@@ -30,8 +30,10 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
-.env*.local
+# secrets and local env files (.env.example is safe to share)
+.env*
+!.env.example
+credentials.json
 
 # typescript
 *.tsbuildinfo
@@ -41,3 +43,19 @@ example
 # generated native folders
 /ios
 /android
+
+# app builds
+*.apk
+*.aab
+*.ipa
+
+# Supabase local files
+supabase/.temp/
+supabase/.branches/
+
+# editors and personal settings
+.idea/
+.claude/settings.local.json
+
+# test coverage
+coverage/
