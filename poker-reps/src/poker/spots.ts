@@ -16,7 +16,12 @@ export type Spot = {
   actions: string[];
   /** For each hand, how often to take each action. The order matches `actions`. */
   strategy: Record<string, number[]>;
+  /** EV per action in big blinds, in the same shape as `strategy`. Null when the chart has none. */
+  ev: Record<string, number[]> | null;
+  /** Where the chart came from. */
   source: string;
+  /** True for made-up numbers. Screens then show a "Sample data" badge. */
+  sample?: boolean;
 };
 
 export type ActionKind = 'fold' | 'call' | 'raise' | 'allIn';
@@ -30,9 +35,41 @@ export function readAction(code: string): { kind: ActionKind; label: string; siz
   return { kind: 'raise', label: `Raise ${size}`, size };
 }
 
-/** What a seat has already done in this spot, or undefined if it hasn't acted. */
+/** The latest thing a seat did in this spot, or undefined if it hasn't acted. */
 export function seatAction(spot: Spot, seat: Seat): string | undefined {
-  return spot.history.find((step) => step.startsWith(`${seat}:`))?.split(':')[1];
+  return spot.history.findLast((step) => step.startsWith(`${seat}:`))?.split(':')[1];
+}
+
+/** Every raise or all-in before hero's decision, oldest first. */
+function raisesBefore(spot: Spot) {
+  return spot.history
+    .map((step) => {
+      const [seat, code] = step.split(':');
+      return { seat: seat as Seat, ...readAction(code) };
+    })
+    .filter(({ kind }) => kind === 'raise' || kind === 'allIn');
+}
+
+/** Spot types in the order the picker lists them. The position is the number of raises hero faces. */
+export const SPOT_TYPES = ['Open first', 'Facing an open', 'Facing a 3-bet', 'Facing a 4-bet'] as const;
+
+export function spotType(spot: Spot): (typeof SPOT_TYPES)[number] {
+  return SPOT_TYPES[Math.min(raisesBefore(spot).length, SPOT_TYPES.length - 1)];
+}
+
+/** Short name for a spot, e.g. "BTN open" or "CO vs HJ". */
+export function spotName(spot: Spot): string {
+  const raiser = raisesBefore(spot).at(-1);
+  return raiser ? `${spot.hero} vs ${raiser.seat}` : `${spot.hero} open`;
+}
+
+/** One sentence on what hero is facing. */
+export function describeSpot(spot: Spot): string {
+  const raiser = raisesBefore(spot).at(-1);
+  if (raiser) {
+    return raiser.size ? `${raiser.seat} raises to ${raiser.size}.` : `${raiser.seat} goes all-in.`;
+  }
+  return spot.history.length > 0 ? 'Everyone folds to you.' : 'You act first.';
 }
 
 /** How often each action is taken across all 1,326 combos. */

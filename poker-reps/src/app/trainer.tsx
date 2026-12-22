@@ -7,30 +7,34 @@ import { PrimaryButton } from '@/components/primary-button';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Colors, Radius, Spacing } from '@/constants/theme';
+import { dealHand, pickRandom } from '@/poker/dealing';
 import { handName } from '@/poker/hands';
-import { SAMPLE_HANDS, SAMPLE_SPOT as spot } from '@/poker/sample-spot';
-import { readAction } from '@/poker/spots';
+import { SPOTS } from '@/poker/library';
+import { describeSpot, readAction, spotName } from '@/poker/spots';
+
+const deal = () => ({ spot: pickRandom(SPOTS), cards: dealHand() });
 
 export default function TrainerScreen() {
-  const [handIndex, setHandIndex] = useState(0);
+  const [{ spot, cards }, setHand] = useState(deal);
+  const [handNumber, setHandNumber] = useState(1);
   const [chosen, setChosen] = useState<number | null>(null);
-  const cards = SAMPLE_HANDS[handIndex];
 
   function nextHand() {
     setChosen(null);
-    setHandIndex((handIndex + 1) % SAMPLE_HANDS.length);
+    setHand(deal());
+    setHandNumber(handNumber + 1);
   }
 
   return (
     <Screen
       title="Trainer"
-      subtitle={`Hand ${handIndex + 1} of ${SAMPLE_HANDS.length}, ${spot.stackBB}bb`}
-      sample>
+      subtitle={`Hand ${handNumber}, ${spotName(spot)}, ${spot.stackBB}bb`}
+      sample={spot.sample}>
       <PokerTable spot={spot} cards={cards} />
       <View style={styles.decision}>
         {chosen === null ? (
           <>
-            <ThemedText style={styles.prompt}>HJ raises to 2.5. What do you do?</ThemedText>
+            <ThemedText style={styles.prompt}>{describeSpot(spot)} What do you do?</ThemedText>
             <View style={styles.actions}>
               {spot.actions.map((code, i) => {
                 const { kind, label } = readAction(code);
