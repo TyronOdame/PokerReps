@@ -61,7 +61,7 @@ function TableSeat({ spot, seat }: { spot: Spot; seat: Seat }) {
   const isHero = seat === spot.hero;
   const hasFolded = action?.kind === 'fold';
   const blind = BLINDS[seat];
-  const status = action?.label ?? (blind ? `Blind ${blind}` : undefined);
+  const status = action?.label ?? (blind ? `Blind ${blind}` : '–');
 
   return (
     <View
@@ -79,9 +79,15 @@ function TableSeat({ spot, seat }: { spot: Spot; seat: Seat }) {
       </ThemedText>
       <ThemedText
         type="caption"
+        themeColor={hasFolded ? 'textSecondary' : 'text'}
+        maxFontSizeMultiplier={1.2}>
+        {spot.stackBB - chipsIn(spot, seat)} bb
+      </ThemedText>
+      <ThemedText
+        type="caption"
         themeColor={action?.kind === 'raise' ? 'text' : 'textSecondary'}
         maxFontSizeMultiplier={1.2}>
-        {status ?? `${spot.stackBB - chipsIn(spot, seat)} bb`}
+        {status}
       </ThemedText>
     </View>
   );
@@ -107,13 +113,11 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   cards: { flexDirection: 'row', gap: 6 },
-  // A zero-size point that the seat centers itself on.
+  // Shifts the seat back by half its own size, so it's centered on its position.
+  // Don't give this a fixed height: iPhone and Android would squash the text inside to fit.
   seatAnchor: {
     position: 'absolute',
-    width: 0,
-    height: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
+    transform: [{ translateX: '-50%' }, { translateY: '-50%' }],
   },
   seat: {
     width: 84,
