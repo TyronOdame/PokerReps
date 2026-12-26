@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
@@ -44,7 +45,15 @@ type HandCellProps = {
   onSelect: (hand: string) => void;
 };
 
-function HandCell({ name, actions, frequencies, isSelected, filter, onSelect }: HandCellProps) {
+/** `memo` skips cells that didn't change, so painting stays smooth with 169 of them. */
+const HandCell = memo(function HandCell({
+  name,
+  actions,
+  frequencies,
+  isSelected,
+  filter,
+  onSelect,
+}: HandCellProps) {
   const mix = actions
     .map((code, i) => ({ ...readAction(code), frequency: frequencies[i], index: i }))
     .filter(({ frequency }) => frequency > 0)
@@ -82,7 +91,7 @@ function HandCell({ name, actions, frequencies, isSelected, filter, onSelect }: 
       {isSelected && <View style={styles.selection} />}
     </Pressable>
   );
-}
+});
 
 const styles = StyleSheet.create({
   grid: { gap: 1 },

@@ -26,6 +26,9 @@ export default function AppTabs() {
           <TabTrigger name="trainer" href="/trainer" asChild>
             <TabButton>Trainer</TabButton>
           </TabTrigger>
+          <TabTrigger name="editor" href="/editor" asChild>
+            <TabButton>Editor</TabButton>
+          </TabTrigger>
           <TabTrigger name="stats" href="/stats" asChild>
             <TabButton>Stats</TabButton>
           </TabTrigger>
@@ -96,7 +99,7 @@ const styles = StyleSheet.create({
   tabButtonView: {
     minHeight: 44,
     justifyContent: 'center',
-    paddingHorizontal: 12,
+    paddingHorizontal: Spacing.two,
     borderRadius: Spacing.three,
   },
 });

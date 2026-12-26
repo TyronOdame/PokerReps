@@ -9,25 +9,29 @@ import { SpotPicker } from '@/components/spot-picker';
 import { StrategyMix } from '@/components/strategy-mix';
 import { ThemedText } from '@/components/themed-text';
 import { Colors, Radius } from '@/constants/theme';
+import { spotKey } from '@/poker/charts';
 import { COMBOS, HAND_GRID } from '@/poker/hands';
-import { SPOTS } from '@/poker/library';
 import type { Spot } from '@/poker/spots';
+import { useSpots } from '@/state/charts';
 
 export default function StudyScreen() {
-  const [spot, setSpot] = useState(SPOTS[0]);
+  const spots = useSpots();
+  // Remembers which spot, not its numbers, so edits to a chart show up here right away.
+  const [key, setKey] = useState(() => spotKey(spots[0]));
+  const spot = spots.find((option) => spotKey(option) === key) ?? spots[0];
   const [selected, setSelected] = useState('AQs');
   const [filter, setFilter] = useState<number | null>(null);
   const { kind } = HAND_GRID.flat().find(({ name }) => name === selected)!;
 
   function pickSpot(next: Spot) {
-    setSpot(next);
+    setKey(spotKey(next));
     // The filter is a position in the old spot's action list, so it can't carry over.
     setFilter(null);
   }
 
   return (
     <Screen title="Study" subtitle={`Cash, 6-max, ${spot.stackBB}bb`} sample={spot.sample}>
-      <SpotPicker spot={spot} onPick={pickSpot} />
+      <SpotPicker spots={spots} spot={spot} onPick={pickSpot} />
       <SeatRow spot={spot} />
       <HandGrid spot={spot} selected={selected} onSelect={setSelected} filter={filter} />
       <ActionStrip spot={spot} filter={filter} onFilter={setFilter} />

@@ -4,13 +4,19 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { Colors, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
-import { SPOTS } from '@/poker/library';
+import { spotKey } from '@/poker/charts';
 import { describeSpot, SPOT_TYPES, spotName, spotType, type Spot } from '@/poker/spots';
 
-type SpotPickerProps = { spot: Spot; onPick: (spot: Spot) => void };
+type SpotPickerProps = {
+  spots: Spot[];
+  spot: Spot;
+  onPick: (spot: Spot) => void;
+  /** Optional second line for each spot in the list, e.g. "Draft". */
+  note?: (spot: Spot) => string;
+};
 
-/** Shows the current spot. Tap it to open a sheet listing every spot in the library. */
-export function SpotPicker({ spot, onPick }: SpotPickerProps) {
+/** Shows the current spot. Tap it to open a sheet listing all of them. */
+export function SpotPicker({ spots, spot, onPick, note }: SpotPickerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const insets = useSafeAreaInsets();
   const close = () => setIsOpen(false);
@@ -54,19 +60,19 @@ export function SpotPicker({ spot, onPick }: SpotPickerProps) {
           </View>
           <ScrollView contentContainerStyle={styles.groups}>
             {SPOT_TYPES.map((type) => {
-              const spots = SPOTS.filter((option) => spotType(option) === type);
-              if (spots.length === 0) return null;
+              const options = spots.filter((option) => spotType(option) === type);
+              if (options.length === 0) return null;
               return (
                 <View key={type} style={styles.group}>
                   <ThemedText type="small" themeColor="textSecondary">
                     {type}
                   </ThemedText>
                   <View style={styles.options}>
-                    {spots.map((option) => {
-                      const isSelected = option.id === spot.id;
+                    {options.map((option) => {
+                      const isSelected = spotKey(option) === spotKey(spot);
                       return (
                         <Pressable
-                          key={option.id}
+                          key={spotKey(option)}
                           onPress={() => {
                             onPick(option);
                             close();
@@ -79,6 +85,11 @@ export function SpotPicker({ spot, onPick }: SpotPickerProps) {
                             pressed && styles.pressed,
                           ]}>
                           <ThemedText type="smallBold">{spotName(option)}</ThemedText>
+                          {note && (
+                            <ThemedText type="caption" themeColor="textSecondary">
+                              {note(option)}
+                            </ThemedText>
+                          )}
                         </Pressable>
                       );
                     })}
@@ -128,6 +139,7 @@ const styles = StyleSheet.create({
   option: {
     minHeight: 44,
     paddingHorizontal: Spacing.three,
+    paddingVertical: 6,
     justifyContent: 'center',
     borderRadius: Radius.control,
     borderWidth: 2,
