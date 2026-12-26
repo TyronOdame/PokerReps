@@ -18,6 +18,11 @@ export default function AppTabs() {
         <NativeTabs.Trigger.Icon sf="suit.spade.fill" md="playing_cards" />
       </NativeTabs.Trigger>
 
+      <NativeTabs.Trigger name="editor">
+        <NativeTabs.Trigger.Label>Editor</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="paintbrush.fill" md="brush" />
+      </NativeTabs.Trigger>
+
       <NativeTabs.Trigger name="stats">
         <NativeTabs.Trigger.Label>Stats</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="chart.bar.fill" md="bar_chart" />

@@ -1,4 +1,5 @@
 import { checkSpot } from './check-spot';
+import { spotKey } from './charts';
 import { SEATS, SPOT_TYPES, spotType, type Spot } from './spots';
 
 /** Every JSON file in assets/spots. New files are picked up without changing any code. */
@@ -14,13 +15,17 @@ function loadSpot(path: string): Spot {
   return spot;
 }
 
-/** All spots, grouped by type and then in the order seats act. */
-export const SPOTS: Spot[] = files
-  .keys()
-  .map(loadSpot)
-  .sort(
+/** The spots that ship inside the app. */
+export const SHIPPED_SPOTS: Spot[] = files.keys().map(loadSpot);
+
+/** Shipped spots plus your own charts, grouped by type and then in the order seats act. */
+export function buildLibrary(charts: Spot[]): Spot[] {
+  // Later entries win, so your chart replaces the shipped one for the same situation.
+  const byKey = new Map([...SHIPPED_SPOTS, ...charts].map((spot) => [spotKey(spot), spot]));
+  return [...byKey.values()].sort(
     (a, b) =>
       SPOT_TYPES.indexOf(spotType(a)) - SPOT_TYPES.indexOf(spotType(b)) ||
       SEATS.indexOf(a.hero) - SEATS.indexOf(b.hero) ||
       a.id.localeCompare(b.id)
   );
+}

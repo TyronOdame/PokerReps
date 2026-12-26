@@ -24,6 +24,8 @@ export function Screen({ title, subtitle, sample, children }: ScreenProps) {
     <ScrollView
       style={styles.scroll}
       contentInsetAdjustmentBehavior="never"
+      automaticallyAdjustKeyboardInsets
+      keyboardShouldPersistTaps="handled"
       contentContainerStyle={[
         styles.container,
         {

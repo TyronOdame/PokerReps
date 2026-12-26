@@ -9,19 +9,24 @@ import { ThemedText } from '@/components/themed-text';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { dealHand, pickRandom } from '@/poker/dealing';
 import { handName } from '@/poker/hands';
-import { SPOTS } from '@/poker/library';
-import { describeSpot, readAction, spotName } from '@/poker/spots';
+import { describeSpot, readAction, spotName, type Spot } from '@/poker/spots';
+import { useSpots } from '@/state/charts';
 
-const deal = () => ({ spot: pickRandom(SPOTS), cards: dealHand() });
+/** Once there's at least one real chart, made-up ones are left out so you never train on them. */
+function deal(spots: Spot[]) {
+  const real = spots.filter((spot) => !spot.sample);
+  return { spot: pickRandom(real.length > 0 ? real : spots), cards: dealHand() };
+}
 
 export default function TrainerScreen() {
-  const [{ spot, cards }, setHand] = useState(deal);
+  const spots = useSpots();
+  const [{ spot, cards }, setHand] = useState(() => deal(spots));
   const [handNumber, setHandNumber] = useState(1);
   const [chosen, setChosen] = useState<number | null>(null);
 
   function nextHand() {
     setChosen(null);
-    setHand(deal());
+    setHand(deal(spots));
     setHandNumber(handNumber + 1);
   }
 
